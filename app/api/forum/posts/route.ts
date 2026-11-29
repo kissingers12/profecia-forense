@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 
 // El foro es exclusivo del plan Escuela Avanzada ($777)
 async function getActivatedUser(email: string) {
@@ -13,8 +14,8 @@ async function getActivatedUser(email: string) {
 }
 
 export async function GET(req: NextRequest) {
-  const email = req.nextUrl.searchParams.get("email");
-  if (!email) return Response.json({ error: "Email requerido." }, { status: 400 });
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
 
   const user = await getActivatedUser(email);
   if (!user || !user.activated) return Response.json({ error: "Acceso no autorizado." }, { status: 403 });
@@ -30,8 +31,10 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { email, question } = await req.json();
-  if (!email || !question?.trim()) return Response.json({ error: "Datos incompletos." }, { status: 400 });
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
+  const { question } = await req.json();
+  if (typeof question !== "string" || !question.trim()) return Response.json({ error: "Datos incompletos." }, { status: 400 });
   if (question.trim().length > 500) return Response.json({ error: "La pregunta es demasiado larga." }, { status: 400 });
 
   const user = await getActivatedUser(email);

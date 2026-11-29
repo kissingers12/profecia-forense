@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 
 const PLAN_PRICES: Record<string, number> = {
   meditaciones: 333,
@@ -20,11 +21,8 @@ const FALLBACK_URLS: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  const { email } = await req.json();
-
-  if (!email) {
-    return Response.json({ error: "Email requerido." }, { status: 400 });
-  }
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
 
   const { data: user } = await supabaseAdmin
     .from("users")

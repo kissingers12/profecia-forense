@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 
 const ALLOWED_FILES: Record<string, string> = {
   pdf:  "manual-escuchar-dios.pdf",
@@ -7,7 +8,9 @@ const ALLOWED_FILES: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  const { email, type } = await req.json();
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
+  const { type } = await req.json();
 
   if (!email || !ALLOWED_FILES[type]) {
     return Response.json({ error: "Solicitud inválida." }, { status: 400 });

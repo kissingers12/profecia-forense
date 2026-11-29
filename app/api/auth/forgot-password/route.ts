@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     html: `
       <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#050510;color:#c8b89a;padding:32px;border-radius:12px;">
         <h2 style="color:#c9a84c;margin-bottom:8px;">100x100Cristianos</h2>
-        <p>Hola <strong style="color:#fff;">${user.name}</strong>,</p>
+        <p>Hola <strong style="color:#fff;">${String(user.name ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</strong>,</p>
         <p>Recibimos una solicitud para restablecer tu contraseña. Usa este código:</p>
         <div style="background:#0a0a20;border:1px solid #c9a84c33;border-radius:8px;padding:24px;text-align:center;margin:24px 0;">
           <span style="font-size:36px;font-weight:bold;letter-spacing:12px;color:#c9a84c;">${code}</span>

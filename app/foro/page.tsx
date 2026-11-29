@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getSession, type UserSession } from "@/lib/auth";
+import { getSession, type UserSession, apiFetch } from "@/lib/auth";
 import { MessageCircle, Send, ArrowLeft, CheckCircle } from "lucide-react";
 
 type Post = {
@@ -34,13 +34,13 @@ export default function ForoPage() {
       return;
     }
     setSession(s);
-    fetchPosts(s.email);
+    fetchPosts();
   }, [router]);
 
-  const fetchPosts = async (email: string) => {
+  const fetchPosts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/forum/posts?email=${encodeURIComponent(email)}`);
+      const res = await apiFetch("/api/forum/posts");
       if (res.ok) {
         const data = await res.json();
         setPosts(data.posts ?? []);
@@ -55,10 +55,9 @@ export default function ForoPage() {
     setSending(true);
     setError("");
     try {
-      const res = await fetch("/api/forum/posts", {
+      const res = await apiFetch("/api/forum/posts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: session.email, question: question.trim() }),
+        body: JSON.stringify({ question: question.trim() }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -67,7 +66,7 @@ export default function ForoPage() {
         setQuestion("");
         setSent(true);
         setTimeout(() => setSent(false), 4000);
-        fetchPosts(session.email);
+        fetchPosts();
       }
     } catch {
       setError("Error de conexión.");

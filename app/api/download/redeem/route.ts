@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import crypto from "crypto";
+import { claveDerivada } from "@/lib/session";
 
 // In-memory rate limiting: max 8 attempts per IP per hour
 const ipAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -18,7 +19,7 @@ function checkRateLimit(ip: string): boolean {
 }
 
 function signToken(payload: object): string {
-  const secret = process.env.DOWNLOAD_TOKEN_SECRET || process.env.ADMIN_PASSWORD || "fallback";
+  const secret = process.env.DOWNLOAD_TOKEN_SECRET || claveDerivada("pf-download-v1");
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const sig = crypto.createHmac("sha256", secret).update(data).digest("base64url");
   return `${data}.${sig}`;

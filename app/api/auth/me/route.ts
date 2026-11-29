@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 import { allow, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
-  const { email } = await req.json();
-  if (!email) return Response.json({ error: "No autenticado." }, { status: 401 });
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
 
   // Freno para que nadie pueda ir probando correos en masa para averiguar
   // quién está registrado y en qué plan
