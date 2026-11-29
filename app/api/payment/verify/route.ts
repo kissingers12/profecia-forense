@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 
 const FIAT_TOLERANCE = 20;    // accept if within $20 of required price
 const CRYPTO_TOLERANCE = 0.026; // 2.6% for crypto-to-crypto comparison
@@ -25,8 +26,8 @@ async function getJwtToken(): Promise<string | null> {
 }
 
 export async function POST(req: NextRequest) {
-  const { email } = await req.json();
-  if (!email) return Response.json({ error: "Email requerido." }, { status: 400 });
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
 
   const apiKey = process.env.NOWPAYMENTS_API_KEY;
   if (!apiKey) return Response.json({ error: "Sin configuración." }, { status: 500 });

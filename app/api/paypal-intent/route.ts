@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 import { allow, clientIp } from "@/lib/rate-limit";
 
 /**
@@ -10,8 +11,8 @@ import { allow, clientIp } from "@/lib/rate-limit";
  * pagar por PayPal y hay que esperar su comprobante.
  */
 export async function POST(req: NextRequest) {
-  const { email } = await req.json().catch(() => ({ email: null }));
-  if (!email || typeof email !== "string") {
+  const email = emailDeSesion(req);
+  if (!email) {
     return Response.json({ ok: false }, { status: 400 });
   }
 

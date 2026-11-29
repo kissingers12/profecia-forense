@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { limpiarMensaje, limpiarCabecera } from "@/lib/sanitizar";
 import { enviosRecientes, registrarEnvio, DIA } from "@/lib/limite-envios";
@@ -25,11 +26,9 @@ function escapeHtml(str: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, plan, message, comprobante } = await req.json();
-
-    if (!email) {
-      return NextResponse.json({ ok: false, error: "Email requerido." }, { status: 400 });
-    }
+    const email = emailDeSesion(req);
+    if (!email) return NO_SESION();
+    const { name, plan, message, comprobante } = await req.json();
 
     // Para no llenar el buzón: 2 por cuenta cada 7 días y 4 cada 30 días (en base de datos),
     // más un freno por dispositivo en memoria

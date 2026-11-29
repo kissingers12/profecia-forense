@@ -64,7 +64,7 @@ function LoginContent() {
       if (!res.ok) {
         setError(data.error || "Correo o contraseña incorrectos.");
       } else {
-        saveSession({ email: data.user.email, name: data.user.name, plan: data.user.plan, accessCode: "", activated: data.user.activated });
+        saveSession({ email: data.user.email, name: data.user.name, plan: data.user.plan, accessCode: "", activated: data.user.activated, token: data.token });
         router.push("/dashboard");
       }
     } catch {
@@ -91,7 +91,7 @@ function LoginContent() {
       if (!res.ok) {
         setError(data.error || "Error al crear la cuenta.");
       } else {
-        saveSession({ email: data.user.email, name: data.user.name, plan: data.user.plan, accessCode: "", activated: false });
+        saveSession({ email: data.user.email, name: data.user.name, plan: data.user.plan, accessCode: "", activated: false, token: data.token });
         setPaymentUrl(data.paymentUrl);
         setPrice(data.price);
         setRegistered(true);

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { LogOut, PlayCircle, BookOpen, Lock, CheckCircle, ChevronRight, Eye, KeyRound, MessageCircle, Video, Download, Gift, Bitcoin, RefreshCw } from "lucide-react";
-import { getSession, clearSession, saveSession, PLAN_LABELS, type UserSession } from "@/lib/auth";
+import { getSession, clearSession, saveSession, apiFetch, PLAN_LABELS, type UserSession } from "@/lib/auth";
 import { generoPorNombre } from "@/lib/genero";
 import { nombreDeSaludo } from "@/lib/nombre";
 
@@ -14,7 +14,6 @@ type Lesson = {
   title: string;
   duration: string;
   unlocked: boolean;
-  vimeoId: string | null;
   /** Alto del reproductor en % del ancho. Sin poner nada = 16:9. Las grabaciones de pantalla 4:3 usan 75. */
   alto?: number;
   /** Marca la clase con la etiqueta verde «Nuevo». Quitar al subir la siguiente. */
@@ -36,70 +35,70 @@ function EtiquetaNuevo() {
 }
 
 const meditacionesContent: Lesson[] = [
-  { id: 1, title: "El Secreto de la Meditación 1", duration: "", unlocked: true, vimeoId: "1204206028" },
-  { id: 2, title: "El Secreto de la Meditación 2", duration: "", unlocked: true, vimeoId: "1204206979" },
-  { id: 3, title: "El Secreto de la Meditación 3", duration: "", unlocked: true, vimeoId: "1204224003" },
-  { id: 4, title: "El Secreto de la Meditación 4", duration: "", unlocked: true, vimeoId: "1204242854" },
-  { id: 5, title: "La Llave de la Ciencia", duration: "", unlocked: true, vimeoId: "1204243775" },
-  { id: 6, title: "La Meditación de los profetas para salir del cuerpo", duration: "", unlocked: true, vimeoId: "1204243894" },
-  { id: 7, title: "4 horas instrumental para meditar", duration: "", unlocked: true, vimeoId: "1204255913" },
-  { id: 401, title: "Navegando en lo Invisible", duration: "", unlocked: true, vimeoId: "1232777507", alto: 75, nuevo: true },
-  { id: 402, title: "Este es mi SECRETO para hacer millones... Entrar en meditación antes que llegue", duration: "", unlocked: true, vimeoId: "1237664905", nuevo: true },
-  { id: 8, title: "Próximamente nueva enseñanza", duration: "", unlocked: false, vimeoId: null },
+  { id: 1, title: "El Secreto de la Meditación 1", duration: "", unlocked: true },
+  { id: 2, title: "El Secreto de la Meditación 2", duration: "", unlocked: true },
+  { id: 3, title: "El Secreto de la Meditación 3", duration: "", unlocked: true },
+  { id: 4, title: "El Secreto de la Meditación 4", duration: "", unlocked: true },
+  { id: 5, title: "La Llave de la Ciencia", duration: "", unlocked: true },
+  { id: 6, title: "La Meditación de los profetas para salir del cuerpo", duration: "", unlocked: true },
+  { id: 7, title: "4 horas instrumental para meditar", duration: "", unlocked: true },
+  { id: 401, title: "Navegando en lo Invisible", duration: "", unlocked: true, alto: 75, nuevo: true },
+  { id: 402, title: "Este es mi SECRETO para hacer millones... Entrar en meditación antes que llegue", duration: "", unlocked: true, nuevo: true },
+  { id: 8, title: "Próximamente nueva enseñanza", duration: "", unlocked: false },
 ];
 
 const escuelaGroups: Group[] = [
   {
     groupTitle: "Nivel Básico",
     lessons: [
-      { id: 101, title: "Escuela de profetas #1 Desbloqueando los ojos espirituales", duration: "", unlocked: true, vimeoId: "1204614170" },
-      { id: 102, title: "Escuela de Profetas #2 Como recibir Espíritu de Profecía", duration: "", unlocked: true, vimeoId: "1204614262" },
-      { id: 103, title: "Escuela de profeta #3 primeros pasos profetizando...Pasa de espectador a profeta", duration: "", unlocked: true, vimeoId: "1204614337" },
-      { id: 104, title: "Escuela de Profeta #4 la honra y el llamo a profetizar", duration: "", unlocked: true, vimeoId: "1204614447" },
-      { id: 105, title: "Escuela de profeta #5 Profecía por interpretación (parte 1)", duration: "", unlocked: true, vimeoId: "1204615096" },
-      { id: 106, title: "Escuela de profetas #6 Profecía al tocar una persona", duration: "", unlocked: true, vimeoId: "1204615280" },
-      { id: 107, title: "Escuela de profetas #7 Como ver letras en el espíritu y nombres", duration: "", unlocked: true, vimeoId: "1204615509" },
-      { id: 108, title: "Escuela de Profetas #8 abrir los ojos y tener visiones", duration: "", unlocked: true, vimeoId: "1204615620" },
+      { id: 101, title: "Escuela de profetas #1 Desbloqueando los ojos espirituales", duration: "", unlocked: true },
+      { id: 102, title: "Escuela de Profetas #2 Como recibir Espíritu de Profecía", duration: "", unlocked: true },
+      { id: 103, title: "Escuela de profeta #3 primeros pasos profetizando...Pasa de espectador a profeta", duration: "", unlocked: true },
+      { id: 104, title: "Escuela de Profeta #4 la honra y el llamo a profetizar", duration: "", unlocked: true },
+      { id: 105, title: "Escuela de profeta #5 Profecía por interpretación (parte 1)", duration: "", unlocked: true },
+      { id: 106, title: "Escuela de profetas #6 Profecía al tocar una persona", duration: "", unlocked: true },
+      { id: 107, title: "Escuela de profetas #7 Como ver letras en el espíritu y nombres", duration: "", unlocked: true },
+      { id: 108, title: "Escuela de Profetas #8 abrir los ojos y tener visiones", duration: "", unlocked: true },
     ],
   },
   {
     groupTitle: "Nivel Intermedio",
     lessons: [
-      { id: 1, title: "El Secreto de la Meditación 1", duration: "", unlocked: true, vimeoId: "1204206028" },
-      { id: 2, title: "El Secreto de la Meditación 2", duration: "", unlocked: true, vimeoId: "1204206979" },
-      { id: 3, title: "El Secreto de la Meditación 3", duration: "", unlocked: true, vimeoId: "1204224003" },
-      { id: 4, title: "El Secreto de la Meditación 4", duration: "", unlocked: true, vimeoId: "1204242854" },
-      { id: 5, title: "4 horas instrumental para meditar", duration: "", unlocked: true, vimeoId: "1204255913" },
+      { id: 1, title: "El Secreto de la Meditación 1", duration: "", unlocked: true },
+      { id: 2, title: "El Secreto de la Meditación 2", duration: "", unlocked: true },
+      { id: 3, title: "El Secreto de la Meditación 3", duration: "", unlocked: true },
+      { id: 4, title: "El Secreto de la Meditación 4", duration: "", unlocked: true },
+      { id: 5, title: "4 horas instrumental para meditar", duration: "", unlocked: true },
     ],
   },
   {
     groupTitle: "Nivel Avanzado",
     lessons: [
-      { id: 201, title: "LA LLAVE DE LA CIENCIA: ESTO ACTIVA LO PROFÉTICO", duration: "", unlocked: true, vimeoId: "1204243775" },
-      { id: 202, title: "La Meditación de los profetas para salir del cuerpo", duration: "", unlocked: true, vimeoId: "1204243894" },
-      { id: 203, title: "Actos Proféticos 1", duration: "", unlocked: true, vimeoId: "1204621088" },
-      { id: 204, title: "Actos Proféticos 2", duration: "", unlocked: true, vimeoId: "1204621216" },
-      { id: 205, title: "Acto profético 3", duration: "", unlocked: true, vimeoId: "1204621410" },
-      { id: 206, title: "Angeles, Fantasmas y sombras", duration: "", unlocked: true, vimeoId: "1204621581" },
-      { id: 207, title: "El secreto de la prosperidad", duration: "", unlocked: true, vimeoId: "1204620987" },
-      { id: 208, title: "(Parte 1) esto me hizo millonario", duration: "", unlocked: true, vimeoId: "1204621966" },
-      { id: 209, title: "(Parte 2) esto me hizo millonario", duration: "", unlocked: true, vimeoId: "1204621894" },
-      { id: 210, title: "Si lo crees ya eres profeta", duration: "", unlocked: true, vimeoId: "1204621749" },
+      { id: 201, title: "LA LLAVE DE LA CIENCIA: ESTO ACTIVA LO PROFÉTICO", duration: "", unlocked: true },
+      { id: 202, title: "La Meditación de los profetas para salir del cuerpo", duration: "", unlocked: true },
+      { id: 203, title: "Actos Proféticos 1", duration: "", unlocked: true },
+      { id: 204, title: "Actos Proféticos 2", duration: "", unlocked: true },
+      { id: 205, title: "Acto profético 3", duration: "", unlocked: true },
+      { id: 206, title: "Angeles, Fantasmas y sombras", duration: "", unlocked: true },
+      { id: 207, title: "El secreto de la prosperidad", duration: "", unlocked: true },
+      { id: 208, title: "(Parte 1) esto me hizo millonario", duration: "", unlocked: true },
+      { id: 209, title: "(Parte 2) esto me hizo millonario", duration: "", unlocked: true },
+      { id: 210, title: "Si lo crees ya eres profeta", duration: "", unlocked: true },
     ],
   },
   {
     groupTitle: "Profecía Forense",
     lessons: [
-      { id: 301, title: "Profecía Forense 1", duration: "", unlocked: true, vimeoId: "1213817829" },
-      { id: 302, title: "Próximamente", duration: "", unlocked: false, vimeoId: null },
+      { id: 301, title: "Profecía Forense 1", duration: "", unlocked: true },
+      { id: 302, title: "Próximamente", duration: "", unlocked: false },
     ],
   },
   {
     groupTitle: "Meditación Imaginaria",
     lessons: [
-      { id: 401, title: "Navegando en lo Invisible", duration: "", unlocked: true, vimeoId: "1232777507", alto: 75, nuevo: true },
-      { id: 402, title: "Este es mi SECRETO para hacer millones... Entrar en meditación antes que llegue", duration: "", unlocked: true, vimeoId: "1237664905", nuevo: true },
-      { id: 403, title: "Próximamente", duration: "", unlocked: false, vimeoId: null },
+      { id: 401, title: "Navegando en lo Invisible", duration: "", unlocked: true, alto: 75, nuevo: true },
+      { id: 402, title: "Este es mi SECRETO para hacer millones... Entrar en meditación antes que llegue", duration: "", unlocked: true, nuevo: true },
+      { id: 403, title: "Próximamente", duration: "", unlocked: false },
     ],
   },
 ];
@@ -114,6 +113,8 @@ export default function Dashboard() {
   const [activeLesson, setActiveLesson] = useState<number | null>(null);
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set());
   const [watchedIds, setWatchedIds] = useState<Set<number>>(new Set());
+  // Números de Vimeo que el servidor autoriza para esta cuenta (no van en el código público)
+  const [vimeo, setVimeo] = useState<Record<number, string>>({});
   const [activationCode, setActivationCode] = useState("");
   const [activationError, setActivationError] = useState("");
   const [activationLoading, setActivationLoading] = useState(false);
@@ -148,11 +149,7 @@ export default function Dashboard() {
     }
 
     // Re-validate from Supabase to get fresh activated status
-    fetch("/api/auth/me", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: s.email }),
-    })
+    apiFetch("/api/auth/me", { method: "POST" })
       .then((r) => r.json())
       .then((data) => {
         if (data.user) {
@@ -160,8 +157,12 @@ export default function Dashboard() {
           saveSession(updated);
           setSession(updated);
           if (data.user.activated) {
+            apiFetch("/api/lessons")
+              .then((r) => r.json())
+              .then((ld) => setVimeo(ld.vimeo ?? {}))
+              .catch(() => {});
             // Load saved video progress
-            fetch(`/api/progress?email=${encodeURIComponent(s.email)}`)
+            apiFetch("/api/progress")
               .then((r) => r.json())
               .then((pd) => {
                 if (pd.watchedIds?.length) {
@@ -170,7 +171,7 @@ export default function Dashboard() {
               })
               .catch(() => {});
             if (data.user.plan === "clase_individual") {
-              fetch(`/api/classes?email=${encodeURIComponent(s.email)}`)
+              apiFetch("/api/classes")
                 .then((r) => r.json())
                 .then((cd) => { if (cd.purchasedIds?.length) setPurchasedIds(new Set(cd.purchasedIds)); })
                 .catch(() => {});
@@ -193,21 +194,16 @@ export default function Dashboard() {
   const markWatched = (lessonId: number) => {
     if (watchedIds.has(lessonId) || !session) return;
     setWatchedIds((prev) => new Set(prev).add(lessonId));
-    fetch("/api/progress", {
+    apiFetch("/api/progress", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: session.email, videoId: lessonId }),
+      body: JSON.stringify({ videoId: lessonId }),
     }).catch(() => {});
   };
 
   const handleGetPayment = async () => {
     setPaymentLoading(true);
     try {
-      const res = await fetch("/api/payment/renew", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: session?.email }),
-      });
+      const res = await apiFetch("/api/payment/renew", { method: "POST" });
       const data = await res.json();
       if (data.paymentUrl) {
         setPaymentUrl(data.paymentUrl);
@@ -222,10 +218,9 @@ export default function Dashboard() {
     setUpgradeLoading(true);
     setUpgradeError("");
     try {
-      const res = await fetch("/api/auth/change-plan", {
+      const res = await apiFetch("/api/auth/change-plan", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: session?.email, newPlan }),
+        body: JSON.stringify({ newPlan }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -246,9 +241,13 @@ export default function Dashboard() {
 
   const reloadClases = () => {
     if (!session) return;
-    fetch(`/api/classes?email=${encodeURIComponent(session.email)}&t=${Date.now()}`)
+    apiFetch(`/api/classes?t=${Date.now()}`)
       .then((r) => r.json())
       .then((cd) => { setPurchasedIds(new Set(cd.purchasedIds ?? [])); })
+      .catch(() => {});
+    apiFetch("/api/lessons")
+      .then((r) => r.json())
+      .then((ld) => setVimeo(ld.vimeo ?? {}))
       .catch(() => {});
   };
 
@@ -256,10 +255,9 @@ export default function Dashboard() {
     setBuyingClassId(videoId);
     setBuyClassError("");
     try {
-      const res = await fetch("/api/payment/class", {
+      const res = await apiFetch("/api/payment/class", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: session?.email, videoId, videoTitle }),
+        body: JSON.stringify({ videoId, videoTitle }),
       });
       const data = await res.json();
       if (data.paymentUrl) {
@@ -339,12 +337,10 @@ export default function Dashboard() {
     setSupportLoading(true);
     setSupportFailed(false);
     try {
-      const res = await fetch("/api/support", {
+      const res = await apiFetch("/api/support", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: session?.name,
-          email: session?.email,
           plan: session?.plan,
           message: supportMessage,
           comprobante,
@@ -367,11 +363,7 @@ export default function Dashboard() {
     setActivationLoading(true);
     setActivationError("");
     try {
-      const res = await fetch("/api/payment/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: session?.email }),
-      });
+      const res = await apiFetch("/api/payment/verify", { method: "POST" });
       const data = await res.json();
       if (data.activated) {
         const updated = { ...session!, activated: true };
@@ -703,7 +695,7 @@ export default function Dashboard() {
   // "clases" ($555) incluye todas las clases y el libro, pero sin WhatsApp, Zoom ni Comunidad
   const hasAllClasses = isEscuela || session.plan === "clases";
   const claseIndividualContent: Lesson[] = isClaseIndividual
-    ? clasesIndividualesData.map((c) => ({ id: c.id, title: c.title, duration: "", unlocked: purchasedIds.has(c.id), vimeoId: c.vimeoId }))
+    ? clasesIndividualesData.map((c) => ({ id: c.id, title: c.title, duration: "", unlocked: purchasedIds.has(c.id) }))
     : [];
   const flatContent = hasAllClasses ? allEscuelaLessons : isClaseIndividual ? claseIndividualContent : meditacionesContent;
   const planLabel = session.plan ? PLAN_LABELS[session.plan] : "Sin plan";
@@ -771,10 +763,10 @@ export default function Dashboard() {
 
         {/* Reproductor inline — aparece justo debajo de la lección seleccionada */}
         {isActive && (
-          lesson.vimeoId ? (
+          vimeo[lesson.id] ? (
             <div className="rounded-2xl overflow-hidden border border-[#c9a84c]/25 mt-2" style={{ padding: `${lesson.alto ?? 56.25}% 0 0 0`, position: "relative" }}>
               <iframe
-                src={`https://player.vimeo.com/video/${lesson.vimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1`}
+                src={`https://player.vimeo.com/video/${vimeo[lesson.id]}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1`}
                 frameBorder="0"
                 allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
                 style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}
@@ -1045,10 +1037,9 @@ export default function Dashboard() {
 
           const handleDownload = async (type: "pdf" | "epub") => {
             try {
-              const res = await fetch("/api/download", {
+              const res = await apiFetch("/api/download", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: session?.email, type }),
+                body: JSON.stringify({ type }),
               });
               const data = await res.json();
               if (data.url) {
@@ -1190,10 +1181,10 @@ export default function Dashboard() {
                             <ChevronRight size={16} className={`text-[#6a5a4a] transition-transform duration-200 ${isActive ? "rotate-90" : ""}`} />
                           </div>
                         </button>
-                        {isActive && lesson.vimeoId && (
+                        {isActive && vimeo[lesson.id] && (
                           <div className="rounded-2xl overflow-hidden border border-[#c9a84c]/25 mt-2" style={{ padding: "56.25% 0 0 0", position: "relative" }}>
                             <iframe
-                              src={`https://player.vimeo.com/video/${lesson.vimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1`}
+                              src={`https://player.vimeo.com/video/${vimeo[lesson.id]}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1`}
                               frameBorder="0"
                               allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
                               style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}

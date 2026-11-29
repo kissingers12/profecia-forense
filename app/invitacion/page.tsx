@@ -34,7 +34,7 @@ function InvitacionContent() {
       if (!res.ok) {
         setError(data.error || "No se pudo completar la invitación.");
       } else {
-        saveSession({ email: data.user.email, name: data.user.name, plan: data.user.plan, accessCode: "", activated: data.user.activated });
+        saveSession({ email: data.user.email, name: data.user.name, plan: data.user.plan, accessCode: "", activated: data.user.activated, token: data.token });
         router.push("/dashboard");
         return;
       }

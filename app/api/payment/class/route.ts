@@ -1,13 +1,17 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
+import { CLASS_NAMES } from "@/lib/clases";
 
 const BUNDLE_PRICES: Record<number, number> = { 100: 120 };
 const INDIVIDUAL_PRICES: Record<number, number> = { 201: 40, 202: 40, 203: 40, 204: 40, 205: 40, 206: 40, 207: 40, 208: 40, 209: 40, 210: 40, 301: 40, 401: 40, 402: 40 };
 
 export async function POST(req: NextRequest) {
-  const { email, videoId, videoTitle } = await req.json();
-  if (!email || !videoId) {
-    return Response.json({ error: "Email y clase requeridos." }, { status: 400 });
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
+  const { videoId, videoTitle } = await req.json();
+  if (!CLASS_NAMES[Number(videoId)]) {
+    return Response.json({ error: "Clase no válida." }, { status: 400 });
   }
 
   const apiKey = process.env.NOWPAYMENTS_API_KEY;

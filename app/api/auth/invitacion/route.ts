@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabaseAdmin } from "@/lib/supabase";
+import { crearToken } from "@/lib/session";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { hashToken } from "@/lib/invitacion";
 
@@ -54,6 +55,7 @@ export async function POST(req: NextRequest) {
 
   return Response.json({
     success: true,
+    token: crearToken(user.email),
     user: { id: user.id, email: user.email, name: user.name, plan: user.plan, activated: user.activated },
   });
 }

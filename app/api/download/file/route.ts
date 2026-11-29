@@ -1,11 +1,12 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
+import { claveDerivada } from "@/lib/session";
 
 function verifyToken(token: string): { url: string; exp: number } | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [data, sig] = parts;
-  const secret = process.env.DOWNLOAD_TOKEN_SECRET || process.env.ADMIN_PASSWORD || "fallback";
+  const secret = process.env.DOWNLOAD_TOKEN_SECRET || claveDerivada("pf-download-v1");
   const expected = crypto.createHmac("sha256", secret).update(data).digest("base64url");
   // Constant-time comparison to prevent timing attacks
   const sigBuf = Buffer.from(sig);

@@ -46,6 +46,14 @@
 - Los FORM_* no se muestran en la pestaña Actividad.
 - Destinos: formulario de contacto (oración, invitaciones ministeriales, otros) → pskissingers@gmail.com; Pagos/soporte → 100x100cristianos@gmail.com.
 
+## Seguridad (auditoría 29-nov-2026)
+- Sesión del alumno SIN cookies (el dueño no las quiere): `lib/session.ts` firma un token HMAC {correo, caducidad 60 días}. Login, registro e invitación lo devuelven; el navegador lo guarda en `pf_session.token` y `apiFetch` (lib/auth.ts) lo manda en `Authorization: Bearer`. Las rutas del alumno (me, classes, progress, lessons, download, support, forum/posts, payment/class|renew|verify, change-plan, paypal-intent) sacan el correo con `emailDeSesion(req)`; NUNCA del body/query. Sesiones sin token se borran → /login.
+- Clave: `SESSION_SECRET` o derivada de `SUPABASE_SECRET_KEY` (`claveDerivada`). Los enlaces de descarga del libro usan `claveDerivada("pf-download-v1")`.
+- Vídeos: los números de Vimeo están SOLO en `lib/videos.ts` (servidor). `/api/lessons` devuelve los permitidos según plan / class_purchases. No volver a poner vimeoId en archivos "use client" ni en `lib/clases.ts`.
+- Login y código de recuperación: fallos por cuenta en `activity_logs` (LOGIN_FALLIDO 10/día, RESET_FALLIDO 5/día; al 5.º se anula el código).
+- Se borró `/api/activate` (códigos reutilizables). Next 16.4.6 y nodemailer 10 (npm audit limpio).
+- Pendiente del dueño: en Vimeo, privacidad de cada vídeo → solo insertable en kissingersaraque.com.
+
 ## Pendiente / a tener en cuenta
 - Usuarios registrados antes del PR #37 no tienen CLASE_ELEGIDA.
 - Correos de clase enviados antes del PR #38 pudieron llevar el nombre de clase equivocado (el vídeo desbloqueado sí era correcto).

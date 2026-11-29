@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { supabaseAdmin } from "@/lib/supabase";
+import { crearToken } from "@/lib/session";
 import { allow, clientIp } from "@/lib/rate-limit";
 
 const PLAN_PRICES: Record<string, number> = {
@@ -154,6 +155,7 @@ export async function POST(req: NextRequest) {
 
   return Response.json({
     success: true,
+    token: crearToken(user.email),
     user: { id: user.id, email: user.email, name: user.name, plan: user.plan, activated: false },
     paymentUrl: invoiceUrl ?? FALLBACK_URLS[plan],
     price: invoicePrice,

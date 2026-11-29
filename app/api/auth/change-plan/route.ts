@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { emailDeSesion, NO_SESION } from "@/lib/session";
 
 const PLAN_PRICES: Record<string, number> = {
   meditaciones: 333,
@@ -19,7 +20,9 @@ const FALLBACK_URLS: Record<string, string> = {
 };
 
 export async function PATCH(req: NextRequest) {
-  const { email, newPlan } = await req.json();
+  const email = emailDeSesion(req);
+  if (!email) return NO_SESION();
+  const { newPlan } = await req.json();
 
   if (!email || !newPlan || !PLAN_PRICES[newPlan]) {
     return Response.json({ error: "Datos inválidos." }, { status: 400 });

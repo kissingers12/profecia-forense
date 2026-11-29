@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getSession } from "@/lib/auth";
 import { AlertTriangle, ArrowRight, Bitcoin, CreditCard, Upload } from "lucide-react";
 
 const PAYPAL = "https://www.paypal.com/donate/?hosted_button_id=PTBWKZKKV3HJG";
@@ -27,10 +28,11 @@ export default function OpcionesDePago({
   // que Kissingers sepa de quién debe esperar el comprobante
   const registrarIntento = () => {
     if (!email) return;
+    const token = getSession()?.token;
+    if (!token) return;
     fetch("/api/paypal-intent", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      headers: { Authorization: `Bearer ${token}` },
       keepalive: true,
     }).catch(() => {});
   };
